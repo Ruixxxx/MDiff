@@ -1,0 +1,58 @@
+# @package _global_
+
+# to execute this experiment run:
+# python run.py experiment=example_full.yaml
+
+defaults:
+  - override /trainer: default.yaml # override trainer to null so it's not loaded from main config defaults...
+  - override /model: DiffMAE_2D_patched.yaml
+  - override /datamodule: IXI.yaml
+datamodule:
+  cfg:
+    rescaleFactor: 2
+    imageDim: [192,192,100]
+    mode: t2
+    lr: 0.0001
+    batch_size: 24
+model:
+  cfg:
+    mask_ratio: 0.25
+    test_timesteps: 500
+    dim_mults: [1,2,2]
+    unet_dim: 128
+    decoder_embed_dim: 512
+    decoder_depth: 8
+    decoder_num_heads: 16 #16
+    embed_dim: 384
+    depth: 12 #24
+    num_heads: 6
+    objective: pred_x0
+    loss: l1
+    residualmode: l1
+#    OpenaiUnet: True # use openai unet
+    conv_resample: True
+    noisetype: simplex
+    dropout_unet: 0.0  
+    patch_size: 48 # size of the patches 48
+    patch_stride: 16
+    grid_boxes: True # sample boxes from a fixed grid
+    inpaint: True # solve inpainting task -- Loss calculation only for the patched region
+    overlap: True
+    agg_overlap: avg
+num_folds: 5
+logger:
+  wandb:
+    project: DiffMAE
+
+ckpt_path: best 
+
+trainer:
+  max_epochs: 1600 #1600s
+  precision: 32
+#  log_every_n_steps: 1 #
+
+name: DiffMAE_2D_patched_pm_unet_s_new_lre_4_122_at24_5fold_new_enc_ind_wtquery_wtmem500
+
+load_checkpoint: '/data/model_diff/logs/runs/DiffMAE_2D_patched_pm_unet_s_new_lre_4_122_at24_5fold_new_enc_ind_wtquery_wtmem500/DiffMAE_patched_2D_IXI_DiffMAE_2D_patched_pm_unet_s_new_lre_4_122_at24_5fold_new_enc_ind_wtquery_wtmem500__2025-01-09_10-41-04'
+
+seed: 3141
